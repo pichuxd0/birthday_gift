@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Page 2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Georgia", serif;
+  color: #e6ecef;
+}
+
+/* ===== BACKGROUND ===== */
+#bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+}
+
+/* ===== OVERLAY ===== */
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.15);
+  z-index: -1;
+}
+
+/* ===== TEXT SEQUENCE ===== */
+#intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+/* ===== GAME CONTAINER ===== */
+#game {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2s ease;
+}
+
+/* ===== SUDOKU GRID ===== */
+#sudoku {
+  display: grid;
+  grid-template-columns: repeat(6, 60px);
+  grid-template-rows: repeat(6, 60px);
+  background: #0c1113;
+}
+
+.cell {
+  border: 1px solid #2c3a3f;
+  position: relative;
+  background: #0f1518;
+}
+
+.cell input {
+  width: 100%;
+  height: 100%;
+  background: none;
+  border: none;
+  text-align: center;
+  font-size: 1.5rem;
+  color: #dfe8eb;
+  outline: none;
+}
+
+.cell.prefilled input {
+  color: #9fb3bb;
+  pointer-events: none;
+}
+
+.block-right {
+  border-right: 3px solid #4b616a;
+}
+.block-bottom {
+  border-bottom: 3px solid #4b616a;
+}
+
+/* ===== GLOW ===== */
+.glow {
+  animation: glow 1s ease;
+}
+@keyframes glow {
+  0% { box-shadow: 0 0 0px rgba(150,220,255,0); }
+  50% { box-shadow: 0 0 18px rgba(150,220,255,0.7); }
+  100% { box-shadow: 0 0 0px rgba(150,220,255,0); }
+}
+
+/* ===== INSTRUCTIONS ===== */
+#instructions {
+  margin-top: 18px;
+  font-size: 0.85rem;
+  max-width: 360px;
+  text-align: center;
+  color: #b7c9cf;
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND -->
+<div id="bg">
+<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="vignette" cx="50%" cy="50%" r="72%">
+  <stop offset="0%" stop-color="#3a4a4f"/>
+  <stop offset="28%" stop-color="#273336"/>
+  <stop offset="48%" stop-color="#151d20"/>
+  <stop offset="66%" stop-color="#080c0e"/>
+  <stop offset="82%" stop-color="#020304"/>
+  <stop offset="100%" stop-color="#000"/>
+</radialGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+
+<rect width="100%" height="100%" fill="url(#vignette)" />
+<g fill="#050607" opacity="0.9" filter="url(#blur)">
+<circle cx="180" cy="460" r="42"/>
+<circle cx="820" cy="560" r="44"/>
+<circle cx="360" cy="760" r="34"/>
+<circle cx="640" cy="260" r="32"/>
+<circle cx="470" cy="380" r="6"/>
+<circle cx="520" cy="410" r="5"/>
+<circle cx="580" cy="460" r="6"/>
+<circle cx="430" cy="520" r="7"/>
+</g>
+</svg>
+</div>
+
+<div id="overlay"></div>
+
+<!-- TEXT -->
+<div id="intro"></div>
+
+<!-- GAME -->
+<div id="game">
+  <div id="sudoku"></div>
+
+  <div id="instructions">
+    Fill numbers 1–6 so every row, column, and 2×3 block contains each number once.
+  </div>
+</div>
+
+<script>
+/* ===== TEXT SEQUENCE ===== */
+const texts = [
+  "excited for your gift bbg ?",
+  "hehe..",
+  "you gotta solve this first :3"
+];
+
+let intro = document.getElementById("intro");
+let idx = 0;
+
+function showText() {
+  if (idx >= texts.length) {
+    intro.style.opacity = 0;
+    setTimeout(() => {
+      document.getElementById("game").style.opacity = 1;
+      document.getElementById("game").style.pointerEvents = "auto";
+    }, 1500);
+    return;
+  }
+  intro.textContent = texts[idx];
+  intro.style.opacity = 1;
+  setTimeout(() => {
+    intro.style.opacity = 0;
+    idx++;
+    setTimeout(showText, 1500);
+  }, 2000);
+}
+showText();
+
+/* ===== 6x6 SUDOKU ===== */
+const puzzle = [
+  [3,0,2,0,0,0],
+  [0,0,0,2,3,0],
+  [0,0,3,4,2,6],
+  [6,0,4,0,5,0],
+  [2,0,0,1,0,0],
+  [0,3,6,0,4,0]
+];
+
+const sudoku = document.getElementById("sudoku");
+const cells = [];
+
+for (let r=0;r<6;r++) {
+  for (let c=0;c<6;c++) {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    if ((c+1)%3===0 && c!==5) cell.classList.add("block-right");
+    if ((r+1)%2===0 && r!==5) cell.classList.add("block-bottom");
+
+    const input = document.createElement("input");
+    input.maxLength = 1;
+
+    if (puzzle[r][c] !== 0) {
+      input.value = puzzle[r][c];
+      cell.classList.add("prefilled");
+    }
+
+    input.oninput = () => {
+      if (!/^[1-6]$/.test(input.value)) input.value="";
+      checkGlow();
+      checkWin();
+    };
+
+    cell.appendChild(input);
+    sudoku.appendChild(cell);
+    cells.push({cell,input});
+  }
+}
+
+/* ===== GLOW ===== */
+function glow(group) {
+  group.forEach(i => cells[i].cell.classList.add("glow"));
+  setTimeout(()=>group.forEach(i=>cells[i].cell.classList.remove("glow")),1000);
+}
+
+function checkGlow() {
+  for (let r=0;r<6;r++){
+    let idxs=[];
+    for (let c=0;c<6;c++) idxs.push(r*6+c);
+    if (idxs.every(i=>cells[i].input.value)) glow(idxs);
+  }
+  for (let c=0;c<6;c++){
+    let idxs=[];
+    for (let r=0;r<6;r++) idxs.push(r*6+c);
+    if (idxs.every(i=>cells[i].input.value)) glow(idxs);
+  }
+  const blocks=[[0,1,6,7,12,13],[2,3,8,9,14,15],[4,5,10,11,16,17],[18,19,24,25,30,31],[20,21,26,27,32,33],[22,23,28,29,34,35]];
+  blocks.forEach(b=>{
+    if (b.every(i=>cells[i].input.value)) glow(b);
+  });
+}
+
+/* ===== WIN ===== */
+function checkWin() {
+  if (cells.every(c=>c.input.value)) {
+    setTimeout(()=>location.href="page3.html",1000);
+  }
+}
+</script>
+
+</body>
+</html>

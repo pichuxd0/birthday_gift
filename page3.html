@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>For You</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Georgia', serif;
+}
+
+/* Fullscreen SVG background — EXACT SAME */
+svg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+/* Centered text container */
+.container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #dfe6e8;
+  text-align: center;
+  padding: 20px;
+}
+
+/* Text */
+#text {
+  font-size: 2.2rem;
+  line-height: 1.4;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  white-space: pre-line;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <div id="text"></div>
+</div>
+
+<!-- ===== EXACT SAME BACKGROUND SVG ===== -->
+<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="72%">
+      <stop offset="0%" stop-color="#3a4a4f"/>
+      <stop offset="28%" stop-color="#273336"/>
+      <stop offset="48%" stop-color="#151d20"/>
+      <stop offset="66%" stop-color="#080c0e"/>
+      <stop offset="82%" stop-color="#020304"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+
+    <filter id="sporeBlur">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#vignette)" />
+
+  <g fill="#050607" opacity="0.9" filter="url(#sporeBlur)">
+    <circle cx="470" cy="380" r="6"/>
+    <circle cx="520" cy="410" r="5"/>
+    <circle cx="580" cy="460" r="6"/>
+    <circle cx="430" cy="520" r="7"/>
+
+    <circle cx="360" cy="430" r="10"/>
+    <circle cx="640" cy="470" r="11"/>
+    <circle cx="510" cy="580" r="12"/>
+    <circle cx="420" cy="300" r="10"/>
+
+    <circle cx="300" cy="520" r="16"/>
+    <circle cx="700" cy="540" r="18"/>
+    <circle cx="560" cy="260" r="17"/>
+    <circle cx="470" cy="680" r="16"/>
+
+    <circle cx="220" cy="460" r="24"/>
+    <circle cx="780" cy="520" r="26"/>
+    <circle cx="620" cy="720" r="25"/>
+    <circle cx="400" cy="200" r="23"/>
+
+    <circle cx="180" cy="460" r="42"/>
+    <circle cx="820" cy="560" r="44"/>
+
+    <circle cx="640" cy="260" r="32"/>
+    <circle cx="360" cy="760" r="34"/>
+
+    <circle cx="520" cy="640" r="26"/>
+    <circle cx="460" cy="330" r="25"/>
+  </g>
+</svg>
+
+<script>
+const messages = [
+  "YAYYY!!!",
+
+  "you did it my love :3\nafter all , you are my good boy",
+
+  "i am so proud of you",
+
+  "you've always made me so proud and so happy\ninfact you make everyone the happiest",
+
+  "so i did this to make you happy\nit's not perfect , and sudoku ??? AAAAA  i m so sowyyy",
+
+  "but , i love you so much and so..",
+
+  "HAPPY 22nd MY LOVE",
+
+  "i promise i'll make this year better than the previous one\nWE WILL!!!",
+
+  "I LOVE YOUUUU\ni love you. my babyyyy."
+];
+
+const textEl = document.getElementById("text");
+let index = 0;
+
+function showNext() {
+  if (index >= messages.length) return;
+
+  textEl.textContent = messages[index];
+  textEl.style.opacity = 1;
+
+  setTimeout(() => {
+    textEl.style.opacity = 0;
+    index++;
+    setTimeout(showNext, 1800);
+  }, 2600);
+}
+
+showNext();
+</script>
+
+</body>
+</html>
